@@ -1,6 +1,5 @@
 import cats.effect.*
 
-import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.io.Source
 
@@ -8,10 +7,10 @@ object Day5 extends IOApp {
 
   sealed trait Button
 
-  final case class Append(n: Int) extends Button
+  final case class Append(n: String) extends Button
   final case class Multiply(n: Int) extends Button
   final case class Divide(n: Int) extends Button
-  final case class Replace(a: Int, b: Int) extends Button
+  final case class Replace(a: String, b: String) extends Button
   case object Octal extends Button
   case object Backspace extends Button
 
@@ -41,10 +40,10 @@ object Day5 extends IOApp {
 
   def applyButton(b: Button, i: Int): Int = {
     val res = b match {
-      case Append(n)     => (i.toString + n.toString).toInt
+      case Append(n)     => (i.toString + n).toInt
       case Multiply(n)   => i * n
       case Divide(n)     => i / n
-      case Replace(a, b) => i.toString.replace(a.toString, b.toString).toInt
+      case Replace(a, b) => i.toString.replace(a, b).toInt
       case Octal         => i.toOctalString.toInt
       case Backspace     => i / 10
     }
@@ -59,8 +58,8 @@ object Day5 extends IOApp {
       case s if s.contains('/') => Divide(s.substring(1).toInt)
       case s if s.contains("->") =>
         val nums = s.split("->")
-        Replace(nums.head.toInt, nums.last.toInt)
-      case s => Append(s.toInt)
+        Replace(nums.head, nums.last)
+      case s => Append(s)
     }
 
   override def run(args: List[String]): IO[ExitCode] =
